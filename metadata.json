@@ -1,0 +1,6 @@
+{
+  "name": "লুডো বাংলা",
+  "description": "বাংলায় তৈরি ক্লাসিক ১৫×১৫ লুডো বোর্ড গেম — কম্পিউটার এআই ও পাস-অ্যান্ড-প্লে মোডসহ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

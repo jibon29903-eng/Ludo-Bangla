@@ -1,0 +1,80 @@
+<resources>
+    <string name="app_name">লুডো বাংলা</string>
+    <string name="app_subtitle">ক্লাসিক ১৫×১৫ বোর্ড গেম</string>
+
+    <!-- Home Screen -->
+    <string name="home_badge_classic">ঐতিহ্যবাহী বোর্ড খেলা</string>
+    <string name="mode_selection_heading">খেলার ধরন বেছে নিন</string>
+    <string name="mode_vs_ai_title">কম্পিউটারের সাথে খেলুন</string>
+    <string name="mode_vs_ai_desc">আপনি (লাল) বনাম ৩টি বুদ্ধিমান এআই</string>
+    <string name="mode_pass_play_title">এক ফোনে সবাই খেলুন</string>
+    <string name="mode_pass_play_desc">বন্ধু ও পরিবারের সাথে পাস-অ্যান্ড-প্লে</string>
+    <string name="player_count_label">খেলোয়াড় সংখ্যা</string>
+    <string name="player_count_2">২ জন</string>
+    <string name="player_count_3">৩ জন</string>
+    <string name="player_count_4">৪ জন</string>
+    <string name="btn_start_game">খেলা শুরু করুন</string>
+    <string name="btn_rules">খেলার নিয়ম</string>
+    <string name="sound_toggle_label">শব্দ ও ভাইব্রেশন</string>
+
+    <!-- Players -->
+    <string name="player_red">লাল</string>
+    <string name="player_green">সবুজ</string>
+    <string name="player_yellow">হলুদ</string>
+    <string name="player_blue">নীল</string>
+    <string name="player_you_suffix">(আপনি)</string>
+    <string name="player_ai_suffix">(এআই)</string>
+
+    <!-- Game Screen -->
+    <string name="turn_label">এখন চাল:</string>
+    <string name="tap_to_roll">ছক্কা চালুন</string>
+    <string name="rolling_dice">ছক্কা ঘুরছে…</string>
+    <string name="choose_token">চালার জন্য গুটি স্পর্শ করুন</string>
+    <string name="ai_thinking">এআই ভাবছে…</string>
+    <string name="msg_rolled_six">৬ উঠেছে! বোনাস চাল পাবেন</string>
+    <string name="msg_three_sixes">পরপর তিনটি ৬! চাল বাতিল হয়েছে</string>
+    <string name="msg_captured">দারুণ! প্রতিপক্ষের গুটি কাটা হয়েছে</string>
+    <string name="msg_home_run">চমৎকার! গুটি ঘরে পৌঁছেছে</string>
+    <string name="msg_no_moves">কোনো বৈধ চাল নেই</string>
+    <string name="msg_game_started">খেলা শুরু! ছক্কায় ট্যাপ করুন</string>
+    <string name="home_count_format">%1$s/৪</string>
+
+    <!-- Exit Dialog -->
+    <string name="exit_dialog_title">খেলা থেকে বের হবেন?</string>
+    <string name="exit_dialog_message">বর্তমান খেলার অগ্রগতি মুছে যাবে। আপনি কি মূল মেনুতে ফিরতে চান?</string>
+    <string name="exit_confirm">হ্যাঁ, বের হন</string>
+    <string name="exit_cancel">খেলা চালিয়ে যান</string>
+
+    <!-- Rules Sheet -->
+    <string name="rules_title">লুডো খেলার নিয়ম</string>
+    <string name="rule_1_title">১. গুটি বের করা</string>
+    <string name="rule_1_desc">ঘর থেকে নতুন গুটি বোর্ডে নামাতে ছক্কায় ৬ তুলতে হবে।</string>
+    <string name="rule_2_title">২. বোনাস চাল ও পরপর তিনটি ৬</string>
+    <string name="rule_2_desc">৬ উঠলে, প্রতিপক্ষের গুটি কাটলে বা গুটি চূড়ান্ত ঘরে পৌঁছালে বোনাস চাল পাবেন। তবে পরপর ৩ বার ৬ উঠলে চাল বাতিল হবে।</string>
+    <string name="rule_3_title">৩. নিরাপদ তারকা ঘর</string>
+    <string name="rule_3_desc">তারকা চিহ্নিত এবং প্রতিটি রঙের শুরুর ঘর নিরাপদ—এখানে কোনো গুটি কাটা যায় না।</string>
+    <string name="rule_4_title">৪. হোম রান ও জয়</string>
+    <string name="rule_4_desc">সম্পূর্ণ বোর্ড ঘুরে নিজের রঙের পথে ঠিক সংখ্যায় কেন্দ্রে পৌঁছাতে হবে। যার ৪টি গুটি আগে পৌঁছাবে সে-ই বিজয়ী!</string>
+    <string name="btn_close">বুঝেছি</string>
+
+    <!-- Win Screen -->
+    <string name="win_congrats">অভিনন্দন!</string>
+    <string name="win_title_format">%1$s বিজয়ী হয়েছে!</string>
+    <string name="win_subtitle_human">দুর্দান্ত কৌশলে আপনি সবাইকে হারিয়েছেন!</string>
+    <string name="win_subtitle_ai">এআই এবার জিতেছে — আরেকবার চেষ্টা করুন!</string>
+    <string name="win_subtitle_pass">দারুণ একটি ম্যাচ শেষ হলো!</string>
+    <string name="stat_turns">মোট চাল</string>
+    <string name="stat_captures">গুটি কাটা</string>
+    <string name="stat_sixes">মোট ৬</string>
+    <string name="btn_play_again">আবার খেলুন</string>
+    <string name="btn_main_menu">মূল মেনু</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_back">ফিরে যান</string>
+    <string name="cd_rules">খেলার নিয়ম দেখুন</string>
+    <string name="cd_sound_on">শব্দ চালু আছে</string>
+    <string name="cd_sound_off">শব্দ বন্ধ আছে</string>
+    <string name="cd_dice">ছক্কা</string>
+    <string name="cd_trophy">বিজয়ী ট্রফি</string>
+    <string name="cd_board">১৫×১৫ লুডো বোর্ড</string>
+</resources>
