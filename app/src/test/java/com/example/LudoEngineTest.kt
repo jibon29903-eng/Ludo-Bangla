@@ -1,8 +1,10 @@
 package com.example
 
 import com.example.game.BengaliFormat
+import com.example.game.KingCatalog
 import com.example.game.LudoBoardGeometry
 import com.example.game.LudoEngine
+import com.example.game.SnakesAndLaddersEngine
 import com.example.model.GameMode
 import com.example.model.PlayerColor
 import com.example.model.TokenState
@@ -44,9 +46,6 @@ class LudoEngineTest {
 
     @Test
     fun `landing on opponent on non-safe square captures and grants bonus turn`() {
-        // Red at progress 4 -> track index 4; Green at progress 4 -> track index 17
-        // Put Green at track index 6 (progress = 45? Wait: Green start = 13, (13 + 45) % 52 = 6)
-        // Put Red at progress 2 (track index 2) and roll 4 -> lands on track index 6 (not safe!)
         val redToken = TokenState(id = 0, owner = PlayerColor.RED, progress = 2)
         val greenToken = TokenState(id = 0, owner = PlayerColor.GREEN, progress = 45)
         val allTokens = listOf(
@@ -70,8 +69,6 @@ class LudoEngineTest {
 
     @Test
     fun `landing on opponent on safe star square does not capture`() {
-        // Track index 8 is a Star safe square.
-        // Red progress 8 -> track index 8. Green start = 13, (13 + 47) % 52 = 8.
         val redToken = TokenState(id = 0, owner = PlayerColor.RED, progress = 5)
         val greenToken = TokenState(id = 0, owner = PlayerColor.GREEN, progress = 47)
         val allTokens = listOf(redToken, greenToken)
@@ -130,5 +127,42 @@ class LudoEngineTest {
         assertEquals("০", BengaliFormat.toBengaliDigits(0))
         assertEquals("৬", BengaliFormat.toBengaliDigits(6))
         assertEquals("৪২", BengaliFormat.toBengaliDigits(42))
+    }
+
+    @Test
+    fun `snakes and ladders boustrophedon coordinates are exact`() {
+        assertEquals(Pair(9, 0), SnakesAndLaddersEngine.cellForSquare(1))
+        assertEquals(Pair(9, 9), SnakesAndLaddersEngine.cellForSquare(10))
+        assertEquals(Pair(8, 9), SnakesAndLaddersEngine.cellForSquare(11))
+        assertEquals(Pair(8, 0), SnakesAndLaddersEngine.cellForSquare(20))
+        assertEquals(Pair(0, 0), SnakesAndLaddersEngine.cellForSquare(100))
+    }
+
+    @Test
+    fun `snakes and ladders handles ladder climb, snake bite, overshoot, and win`() {
+        val ladderMove = SnakesAndLaddersEngine.resolveMove(0, 4)
+        assertEquals(4, ladderMove.climbedLadderFrom)
+        assertEquals(25, ladderMove.finalSquare)
+
+        val snakeMove = SnakesAndLaddersEngine.resolveMove(25, 2)
+        assertEquals(27, snakeMove.bittenBySnakeFrom)
+        assertEquals(5, snakeMove.finalSquare)
+
+        val overshootMove = SnakesAndLaddersEngine.resolveMove(98, 5)
+        assertTrue(overshootMove.overshot)
+        assertEquals(98, overshootMove.finalSquare)
+
+        val winMove = SnakesAndLaddersEngine.resolveMove(96, 4)
+        assertTrue(winMove.wonGame)
+        assertEquals(100, winMove.finalSquare)
+    }
+
+    @Test
+    fun `online table builds 4 distinct seats with human first`() {
+        val seats = KingCatalog.buildOnlineTableSeats("রাজা", 5, 10050)
+        assertEquals(4, seats.size)
+        assertTrue(seats[0].isHuman)
+        assertTrue(seats.drop(1).none { it.isHuman })
+        assertEquals(PlayerColor.entries, seats.map { it.color })
     }
 }

@@ -1,8 +1,53 @@
 <resources>
     <string name="app_name">লুডো বাংলা</string>
     <string name="app_subtitle">ক্লাসিক ১৫×১৫ বোর্ড গেম</string>
+    <string name="king_logo_title">LUDO</string>
+    <string name="king_logo_subtitle">লুডো বাংলা • KING EDITION</string>
+    <string name="online_players_badge">Online • খেলোয়াড়: %1$s</string>
 
-    <!-- Home Screen -->
+    <!-- Top Bar & Profile -->
+    <string name="default_player_name">রাজা</string>
+    <string name="level_format">Lv. %1$s</string>
+    <string name="coins_label">কয়েন</string>
+    <string name="gems_label">রত্ন</string>
+    <string name="cd_settings">সেটিংস</string>
+    <string name="cd_mail">মেইল ও নোটিশ</string>
+    <string name="cd_profile">প্রোফাইল</string>
+
+    <!-- Ludo King Home Mode Cards -->
+    <string name="mode_play_online_en">PLAY ONLINE</string>
+    <string name="mode_play_online_bn">অনলাইন খেলুন</string>
+    <string name="mode_play_friends_en">PLAY WITH FRIENDS</string>
+    <string name="mode_play_friends_bn">বন্ধুদের সাথে</string>
+    <string name="mode_computer_en">COMPUTER</string>
+    <string name="mode_computer_bn">কম্পিউটার (এআই)</string>
+    <string name="mode_pass_play_en">PASS N PLAY</string>
+    <string name="mode_pass_play_bn">পাস অ্যান্ড প্লে</string>
+    <string name="mode_snakes_en">SNAKES &amp; LADDERS</string>
+    <string name="mode_snakes_bn">সাপ ও মই</string>
+    <string name="mode_tournament_en">TOURNAMENT</string>
+    <string name="mode_tournament_bn">টুর্নামেন্ট</string>
+
+    <!-- Quick Reward Buttons -->
+    <string name="btn_claim_en">CLAIM</string>
+    <string name="btn_claim_bn">দৈনিক পুরস্কার</string>
+    <string name="btn_claimed_bn">সংগৃহীত</string>
+    <string name="btn_free_spin_en">FREE SPIN</string>
+    <string name="btn_free_spin_bn">ফ্রি স্পিন</string>
+
+    <!-- Bottom Nav Tabs -->
+    <string name="nav_event_en">EVENT</string>
+    <string name="nav_event_bn">ইভেন্ট</string>
+    <string name="nav_friends_en">FRIENDS</string>
+    <string name="nav_friends_bn">বন্ধু</string>
+    <string name="nav_home_en">HOME</string>
+    <string name="nav_home_bn">হোম</string>
+    <string name="nav_inventory_en">INVENTORY</string>
+    <string name="nav_inventory_bn">সংগ্রহ</string>
+    <string name="nav_store_en">STORE</string>
+    <string name="nav_store_bn">স্টোর</string>
+
+    <!-- Existing Mode Strings -->
     <string name="home_badge_classic">ঐতিহ্যবাহী বোর্ড খেলা</string>
     <string name="mode_selection_heading">খেলার ধরন বেছে নিন</string>
     <string name="mode_vs_ai_title">কম্পিউটারের সাথে খেলুন</string>
@@ -30,7 +75,7 @@
     <string name="tap_to_roll">ছক্কা চালুন</string>
     <string name="rolling_dice">ছক্কা ঘুরছে…</string>
     <string name="choose_token">চালার জন্য গুটি স্পর্শ করুন</string>
-    <string name="ai_thinking">এআই ভাবছে…</string>
+    <string name="ai_thinking">প্রতিপক্ষ ভাবছে…</string>
     <string name="msg_rolled_six">৬ উঠেছে! বোনাস চাল পাবেন</string>
     <string name="msg_three_sixes">পরপর তিনটি ৬! চাল বাতিল হয়েছে</string>
     <string name="msg_captured">দারুণ! প্রতিপক্ষের গুটি কাটা হয়েছে</string>
@@ -39,29 +84,67 @@
     <string name="msg_game_started">খেলা শুরু! ছক্কায় ট্যাপ করুন</string>
     <string name="home_count_format">%1$s/৪</string>
 
+    <!-- Play Online & Voice Chat -->
+    <string name="online_lobby_title">PLAY ONLINE • অনলাইন টেবিল</string>
+    <string name="online_entry_fee">এন্ট্রি ফি: %1$s কয়েন</string>
+    <string name="online_prize_pool">জিতলে পুরস্কার: %1$s কয়েন</string>
+    <string name="online_start_match">টেবিলে যোগ দিন</string>
+    <string name="online_searching">প্রতিপক্ষ খোঁজা হচ্ছে…</string>
+    <string name="voice_chat_on">মাইক চালু</string>
+    <string name="voice_chat_muted">মাইক মিউট</string>
+    <string name="voice_mute_all">সবাইকে মিউট</string>
+    <string name="voice_speaking">কথা বলছে…</string>
+    <string name="insufficient_coins">পর্যাপ্ত কয়েন নেই!</string>
+
+    <!-- Snakes & Ladders -->
+    <string name="snakes_title">সাপ ও মই • SNAKES &amp; LADDERS</string>
+    <string name="snakes_you">আপনি (লাল)</string>
+    <string name="snakes_cpu">কম্পিউটার (নীল)</string>
+    <string name="snakes_pos_format">ঘর: %1$s</string>
+    <string name="snakes_msg_start">১০০ নং ঘরে প্রথম পৌঁছান!</string>
+    <string name="snakes_msg_ladder">দারুণ! %1$s থেকে মই বেয়ে %2$s-এ উঠলেন!</string>
+    <string name="snakes_msg_snake">ওহ! %1$s-এ সাপে কেটেছে, %2$s-এ নামলেন!</string>
+    <string name="snakes_msg_overshoot">১০০-তে পৌঁছাতে ঠিক সংখ্যা লাগবে!</string>
+    <string name="snakes_msg_six_bonus">৬ উঠেছে! আরেকবার ছক্কা চালুন</string>
+    <string name="snakes_win_human">অভিনন্দন! আপনি ১০০ নং ঘরে পৌঁছেছেন!</string>
+    <string name="snakes_win_cpu">কম্পিউটার জিতেছে! আবার চেষ্টা করুন</string>
+    <string name="snakes_reward_format">+%1$s কয়েন জিতেছেন!</string>
+
+    <!-- Tournament -->
+    <string name="tournament_title">টুর্নামেন্ট • ROYAL BENGAL CUP</string>
+    <string name="tournament_entry_format">এন্ট্রি: %1$s কয়েন</string>
+    <string name="tournament_prize_format">চ্যাম্পিয়ন পুরস্কার: %1$s কয়েন + %2$s রত্ন</string>
+    <string name="tournament_bracket_tab">ব্র্যাকেট</string>
+    <string name="tournament_leaderboard_tab">লিডারবোর্ড</string>
+    <string name="tournament_round_1">সেমিফাইনাল (রাউন্ড ১)</string>
+    <string name="tournament_round_2">গ্র্যান্ড ফাইনাল (রাউন্ড ২)</string>
+    <string name="tournament_play_round_1">রাউন্ড ১ শুরু করুন (৫০০ কয়েন)</string>
+    <string name="tournament_play_final">গ্র্যান্ড ফাইনাল খেলুন!</string>
+    <string name="tournament_reset_cup">নতুন টুর্নামেন্ট শুরু</string>
+
     <!-- Exit Dialog -->
     <string name="exit_dialog_title">খেলা থেকে বের হবেন?</string>
-    <string name="exit_dialog_message">বর্তমান খেলার অগ্রগতি মুছে যাবে। আপনি কি মূল মেনুতে ফিরতে চান?</string>
+    <string name="exit_dialog_message">বর্তমান খেলার অগ্রগতি মুছে যাবে। আপনি কি মেনুতে ফিরতে চান?</string>
     <string name="exit_confirm">হ্যাঁ, বের হন</string>
     <string name="exit_cancel">খেলা চালিয়ে যান</string>
 
     <!-- Rules Sheet -->
-    <string name="rules_title">লুডো খেলার নিয়ম</string>
-    <string name="rule_1_title">১. গুটি বের করা</string>
+    <string name="rules_title">লুডো ও সাপ-মই নিয়ম</string>
+    <string name="rule_1_title">১. লুডো গুটি বের করা</string>
     <string name="rule_1_desc">ঘর থেকে নতুন গুটি বোর্ডে নামাতে ছক্কায় ৬ তুলতে হবে।</string>
     <string name="rule_2_title">২. বোনাস চাল ও পরপর তিনটি ৬</string>
-    <string name="rule_2_desc">৬ উঠলে, প্রতিপক্ষের গুটি কাটলে বা গুটি চূড়ান্ত ঘরে পৌঁছালে বোনাস চাল পাবেন। তবে পরপর ৩ বার ৬ উঠলে চাল বাতিল হবে।</string>
+    <string name="rule_2_desc">৬ উঠলে, প্রতিপক্ষের গুটি কাটলে বা গুটি চূড়ান্ত ঘরে পৌঁছালে বোনাস চাল পাবেন। পরপর ৩ বার ৬ উঠলে চাল বাতিল হবে।</string>
     <string name="rule_3_title">৩. নিরাপদ তারকা ঘর</string>
     <string name="rule_3_desc">তারকা চিহ্নিত এবং প্রতিটি রঙের শুরুর ঘর নিরাপদ—এখানে কোনো গুটি কাটা যায় না।</string>
-    <string name="rule_4_title">৪. হোম রান ও জয়</string>
-    <string name="rule_4_desc">সম্পূর্ণ বোর্ড ঘুরে নিজের রঙের পথে ঠিক সংখ্যায় কেন্দ্রে পৌঁছাতে হবে। যার ৪টি গুটি আগে পৌঁছাবে সে-ই বিজয়ী!</string>
+    <string name="rule_4_title">৪. সাপ ও মই এবং কয়েন পুরস্কার</string>
+    <string name="rule_4_desc">সাপ ও মই খেলায় মই পেলে উপরে উঠবেন ও সাপে কাটলে নিচে নামবেন। ম্যাচ জিতলে কয়েন ও রত্ন পাবেন!</string>
     <string name="btn_close">বুঝেছি</string>
 
     <!-- Win Screen -->
     <string name="win_congrats">অভিনন্দন!</string>
     <string name="win_title_format">%1$s বিজয়ী হয়েছে!</string>
     <string name="win_subtitle_human">দুর্দান্ত কৌশলে আপনি সবাইকে হারিয়েছেন!</string>
-    <string name="win_subtitle_ai">এআই এবার জিতেছে — আরেকবার চেষ্টা করুন!</string>
+    <string name="win_subtitle_ai">প্রতিপক্ষ এবার জিতেছে — আরেকবার চেষ্টা করুন!</string>
     <string name="win_subtitle_pass">দারুণ একটি ম্যাচ শেষ হলো!</string>
     <string name="stat_turns">মোট চাল</string>
     <string name="stat_captures">গুটি কাটা</string>
@@ -77,4 +160,6 @@
     <string name="cd_dice">ছক্কা</string>
     <string name="cd_trophy">বিজয়ী ট্রফি</string>
     <string name="cd_board">১৫×১৫ লুডো বোর্ড</string>
+    <string name="cd_snakes_board">১০×১০ সাপ ও মই বোর্ড</string>
+    <string name="cd_mic">ভয়েস চ্যাট মাইক্রোফোন</string>
 </resources>

@@ -7,6 +7,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.InMemoryWalletStore
+import com.example.data.WalletSnapshot
+import com.example.game.KingCatalog
 import com.example.model.AppScreen
 import com.example.model.GameMode
 import com.example.model.PlayerColor
@@ -20,6 +23,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,12 +52,15 @@ class ExampleRobolectricTest {
         Dispatchers.setMain(testDispatcher)
         try {
             runTest(testDispatcher) {
-                val viewModel = LudoViewModel(diceRoller = { 6 }, enableDelays = false)
+                val viewModel = LudoViewModel(
+                    walletStore = InMemoryWalletStore(),
+                    diceRoller = { 6 },
+                    enableDelays = false
+                )
                 viewModel.selectMode(GameMode.PASS_AND_PLAY)
                 viewModel.selectPassPlayCount(2)
                 viewModel.startGame()
 
-                // First 6 -> Red selects yard token 0
                 viewModel.onDiceClicked()
                 advanceUntilIdle()
                 val red0 = viewModel.uiState.value.tokens.first { it.owner == PlayerColor.RED && it.id == 0 }
@@ -61,7 +69,6 @@ class ExampleRobolectricTest {
                 assertEquals(1, viewModel.uiState.value.consecutiveSixes)
                 assertEquals(PlayerColor.RED, viewModel.uiState.value.currentPlayer?.color)
 
-                // Second 6 -> Red moves token 0 forward 6
                 viewModel.onDiceClicked()
                 advanceUntilIdle()
                 val red0Moved = viewModel.uiState.value.tokens.first { it.owner == PlayerColor.RED && it.id == 0 }
@@ -70,7 +77,6 @@ class ExampleRobolectricTest {
                 assertEquals(2, viewModel.uiState.value.consecutiveSixes)
                 assertEquals(PlayerColor.RED, viewModel.uiState.value.currentPlayer?.color)
 
-                // Third 6 -> Turn forfeited! Advances to Yellow
                 viewModel.onDiceClicked()
                 advanceUntilIdle()
                 assertEquals(PlayerColor.YELLOW, viewModel.uiState.value.currentPlayer?.color)
@@ -82,8 +88,41 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `home screen mode selection and start game flow renders board`() {
-        val viewModel = LudoViewModel(diceRoller = { 6 }, enableDelays = false)
+    fun `wallet daily claim, spin wheel, and store purchase update coins and gems`() {
+        val testDispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(testDispatcher)
+        try {
+            runTest(testDispatcher) {
+                val walletStore = InMemoryWalletStore(WalletSnapshot(coins = 10050, gems = 50, freeSpinsAvailable = 1))
+                val viewModel = LudoViewModel(
+                    walletStore = walletStore,
+                    diceRoller = { 6 },
+                    enableDelays = false,
+                    currentEpochDayProvider = { 20000L }
+                )
+                advanceUntilIdle()
+
+                assertTrue(viewModel.canClaimDailyToday())
+                viewModel.claimDailyReward()
+                advanceUntilIdle()
+                assertFalse(viewModel.canClaimDailyToday())
+                assertEquals(10550, viewModel.uiState.value.wallet.coins)
+                assertEquals(55, viewModel.uiState.value.wallet.gems)
+
+                val royalBoard = KingCatalog.STORE_ITEMS.first { it.id == "board_royal" }
+                viewModel.buyOrEquipItem(royalBoard)
+                advanceUntilIdle()
+                assertEquals(10550 - 1200, viewModel.uiState.value.wallet.coins)
+                assertEquals("board_royal", viewModel.uiState.value.wallet.equippedBoardId)
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `ludo king home screen opens pass n play and launches 15x15 board`() {
+        val viewModel = LudoViewModel(walletStore = InMemoryWalletStore(), diceRoller = { 6 }, enableDelays = false)
 
         composeTestRule.setContent {
             LudoBanglaTheme {
@@ -92,18 +131,69 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("mode_pass_play_card").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("btn_pass_play").performScrollTo().performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("player_count_3").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("player_count_3").performClick()
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("start_game_button").performScrollTo().performClick()
+        composeTestRule.onNodeWithTag("start_game_button").performClick()
         composeTestRule.waitForIdle()
 
         assertEquals(AppScreen.GAME, viewModel.uiState.value.currentScreen)
         assertEquals(3, viewModel.uiState.value.players.size)
         composeTestRule.onNodeWithTag("ludo_board").assertIsDisplayed()
         composeTestRule.onNodeWithTag("dice_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun `ludo king home opens play online table with voice chat mic toggle`() {
+        val viewModel = LudoViewModel(walletStore = InMemoryWalletStore(), diceRoller = { 4 }, enableDelays = false)
+
+        composeTestRule.setContent {
+            LudoBanglaTheme {
+                LudoApp(viewModel = viewModel)
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("btn_play_online").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("online_join_button").performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(AppScreen.GAME, viewModel.uiState.value.currentScreen)
+        assertEquals(GameMode.ONLINE, viewModel.uiState.value.selectedMode)
+        composeTestRule.onNodeWithTag("online_table_badge").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("voice_my_mic_button").assertIsDisplayed().performClick()
+        composeTestRule.waitForIdle()
+        assertFalse(viewModel.uiState.value.onlineSeats.first { it.isHuman }.micEnabled)
+    }
+
+    @Test
+    fun `ludo king home opens snakes and ladders 10x10 board and tournament screen`() {
+        val viewModel = LudoViewModel(walletStore = InMemoryWalletStore(), diceRoller = { 4 }, enableDelays = false)
+
+        composeTestRule.setContent {
+            LudoBanglaTheme {
+                LudoApp(viewModel = viewModel)
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("btn_snakes_ladders").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(AppScreen.SNAKES_LADDERS, viewModel.uiState.value.currentScreen)
+        composeTestRule.onNodeWithTag("snakes_board").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("snakes_back_button").performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(AppScreen.HOME, viewModel.uiState.value.currentScreen)
+
+        composeTestRule.onNodeWithTag("btn_tournament").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(AppScreen.TOURNAMENT, viewModel.uiState.value.currentScreen)
+        composeTestRule.onNodeWithTag("tournament_play_button").assertIsDisplayed()
     }
 }

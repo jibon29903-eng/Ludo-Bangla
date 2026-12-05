@@ -2,9 +2,28 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Royal Heritage Board Palette
-val RoyalIndigo = Color(0xFF241B4B)
-val DeepIndigo = Color(0xFF161030)
+// Ludo King Bright Royal Blue & Gold Palette
+val KingBlueTop = Color(0xFF0A2E7A)
+val KingBlueMid = Color(0xFF1557B8)
+val KingBlueBright = Color(0xFF1E78E8)
+val KingBlueSurface = Color(0xFF103B8E)
+val KingBlueCard = Color(0xFF184AA8)
+val KingGoldBright = Color(0xFFFFD54F)
+val KingGoldMid = Color(0xFFFFB300)
+val KingGoldDark = Color(0xFFC67C00)
+val KingEmerald = Color(0xFF1DB954)
+val KingEmeraldDark = Color(0xFF0E7C36)
+val KingOrange = Color(0xFFFF7043)
+val KingOrangeDark = Color(0xFFD84315)
+val KingPurple = Color(0xFF7E57C2)
+val KingPurpleDark = Color(0xFF4527A0)
+val KingCyan = Color(0xFF00ACC1)
+val KingCyanDark = Color(0xFF006978)
+val KingGemCyan = Color(0xFF26E4FF)
+
+// Royal Heritage Board Palette (retained for high readability)
+val RoyalIndigo = Color(0xFF1557B8)
+val DeepIndigo = Color(0xFF0A2E7A)
 val WarmParchment = Color(0xFFFAF5EA)
 val WarmCreamSurface = Color(0xFFFFFFFF)
 val WarmElevatedSurface = Color(0xFFF3EBDC)
@@ -15,12 +34,12 @@ val TextDark = Color(0xFF1E192B)
 val TextMuted = Color(0xFF635B73)
 
 // Dark Theme Surface Palette
-val DarkBackground = Color(0xFF120E24)
-val DarkSurface = Color(0xFF1D1739)
-val DarkSurfaceVariant = Color(0xFF2A224F)
-val DarkBorder = Color(0xFF3E346E)
+val DarkBackground = Color(0xFF091B47)
+val DarkSurface = Color(0xFF102A66)
+val DarkSurfaceVariant = Color(0xFF183882)
+val DarkBorder = Color(0xFF2B52A8)
 val TextLight = Color(0xFFF6F1E9)
-val TextMutedLight = Color(0xFFBDB4D6)
+val TextMutedLight = Color(0xFFBBD0F5)
 
 // Classic 4 Ludo Player Colors (high contrast, vibrant)
 val LudoRed = Color(0xFFE53935)
@@ -41,7 +60,7 @@ val LudoBlueDark = Color(0xFF0E4196)
 val LudoBlueLight = Color(0xFFE3F2FD)
 
 // Board specifics
-val BoardFrameWood = Color(0xFF3A284C)
+val BoardFrameWood = Color(0xFF2E1E4A)
 val BoardCellLight = Color(0xFFFFFDFA)
 val BoardCellStroke = Color(0xFFCBBFA8)
 val SafeStarTint = Color(0xFFEDE4D3)

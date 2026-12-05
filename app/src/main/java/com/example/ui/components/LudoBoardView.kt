@@ -66,7 +66,8 @@ fun LudoBoardView(
     activePlayer: PlayerColor?,
     movableTokenKeys: Set<Pair<PlayerColor, Int>>,
     onTokenClick: (TokenState) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    frameColor: Color = BoardFrameWood
 ) {
     val boardDescription = stringResource(R.string.cd_board)
     val infiniteTransition = rememberInfiniteTransition(label = "board_pulse")
@@ -90,7 +91,7 @@ fun LudoBoardView(
             .semantics { contentDescription = boardDescription }
             .testTag("ludo_board"),
         shape = RoundedCornerShape(18.dp),
-        color = BoardFrameWood
+        color = frameColor
     ) {
         BoxWithConstraints(
             modifier = Modifier

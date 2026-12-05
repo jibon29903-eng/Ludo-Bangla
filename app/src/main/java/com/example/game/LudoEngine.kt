@@ -18,7 +18,7 @@ object LudoEngine {
 
     fun activePlayersFor(mode: GameMode, passAndPlayCount: Int): List<PlayerConfig> {
         return when (mode) {
-            GameMode.VS_AI -> listOf(
+            GameMode.VS_AI, GameMode.ONLINE, GameMode.TOURNAMENT -> listOf(
                 PlayerConfig(PlayerColor.RED, isAi = false),
                 PlayerConfig(PlayerColor.GREEN, isAi = true),
                 PlayerConfig(PlayerColor.YELLOW, isAi = true),

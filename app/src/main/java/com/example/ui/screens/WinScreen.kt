@@ -158,6 +158,21 @@ fun WinScreen(
                         textAlign = TextAlign.Center
                     )
 
+                    if (uiState.lastWinCoinsAwarded > 0 || uiState.lastWinGemsAwarded > 0) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = Color(0xFFFFF3CD),
+                            border = BorderStroke(1.5.dp, GoldBright)
+                        ) {
+                            Text(
+                                text = "পুরস্কার অর্জিত: +${BengaliFormat.toBengaliDigits(uiState.lastWinCoinsAwarded)} কয়েন • +${BengaliFormat.toBengaliDigits(uiState.lastWinGemsAwarded)} রত্ন",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = Color(0xFF4A3200),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+
                     // Match stats row
                     Row(
                         modifier = Modifier.fillMaxWidth(),

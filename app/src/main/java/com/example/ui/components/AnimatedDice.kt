@@ -59,7 +59,8 @@ fun AnimatedDiceButton(
     consecutiveSixes: Int,
     hapticsEnabled: Boolean,
     onRollClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    diceSurfaceColor: Color = Color(0xFFFFFDF7)
 ) {
     val haptic = LocalHapticFeedback.current
     val diceCd = stringResource(R.string.cd_dice)
@@ -105,7 +106,7 @@ fun AnimatedDiceButton(
                 .rotate(rollRotation)
                 .shadow(if (canRoll) 10.dp else 4.dp, RoundedCornerShape(16.dp))
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFFFFFDF7))
+                .background(diceSurfaceColor)
                 .border(
                     width = if (canRoll) 3.dp else 2.dp,
                     color = if (canRoll) activeColor.primaryColor() else activeColor.primaryColor().copy(alpha = 0.45f),
