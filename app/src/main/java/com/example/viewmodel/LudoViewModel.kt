@@ -511,6 +511,7 @@ class LudoViewModel(
                 tokens = tokens,
                 diceValue = 1,
                 diceDisplayValue = 1,
+                diceByPlayer = PlayerColor.entries.associateWith { 1 },
                 consecutiveSixes = 0,
                 turnPhase = TurnPhase.WAITING_FOR_ROLL,
                 movableTokenKeys = emptySet(),
@@ -548,11 +549,17 @@ class LudoViewModel(
     }
 
     fun onDiceClicked() {
+        val currentColor = _uiState.value.currentPlayer?.color ?: return
+        onPlayerDiceClicked(currentColor)
+    }
+
+    fun onPlayerDiceClicked(color: PlayerColor) {
         val state = _uiState.value
         if (state.currentScreen != AppScreen.GAME) return
         if (state.turnPhase != TurnPhase.WAITING_FOR_ROLL) return
         val currentPlayer = state.currentPlayer ?: return
         if (currentPlayer.isAi) return
+        if (currentPlayer.color != color) return
 
         performDiceRoll()
     }
@@ -574,12 +581,20 @@ class LudoViewModel(
             _uiState.update { it.copy(turnPhase = TurnPhase.ROLLING_DICE, movableTokenKeys = emptySet()) }
 
             if (enableDelays) {
+                val rollingColor = _uiState.value.currentPlayer?.color
                 val frames = listOf(3, 6, 2, 5, 1, 4, 6, 2)
                 for (face in frames) {
                     if (_uiState.value.soundAndHapticsEnabled) {
                         soundEffects.playDiceTick()
                     }
-                    _uiState.update { it.copy(diceDisplayValue = face) }
+                    _uiState.update {
+                        it.copy(
+                            diceDisplayValue = face,
+                            diceByPlayer = if (rollingColor != null) {
+                                it.diceByPlayer + (rollingColor to face)
+                            } else it.diceByPlayer
+                        )
+                    }
                     delay(55L)
                 }
             }
@@ -587,6 +602,7 @@ class LudoViewModel(
             val rolled = diceRoller().coerceIn(1, 6)
             val currentState = _uiState.value
             val currentPlayer = currentState.currentPlayer ?: return@launch
+            val updatedDiceMap = currentState.diceByPlayer + (currentPlayer.color to rolled)
 
             val updatedSixCount = if (rolled == 6) currentState.consecutiveSixes + 1 else 0
             val updatedStats = currentState.stats.copy(
@@ -604,6 +620,7 @@ class LudoViewModel(
                     it.copy(
                         diceValue = rolled,
                         diceDisplayValue = rolled,
+                        diceByPlayer = updatedDiceMap,
                         consecutiveSixes = 0,
                         stats = updatedStats,
                         bannerType = StatusBannerType.THREE_SIXES_FORFEIT,
@@ -622,6 +639,7 @@ class LudoViewModel(
                     it.copy(
                         diceValue = rolled,
                         diceDisplayValue = rolled,
+                        diceByPlayer = updatedDiceMap,
                         consecutiveSixes = updatedSixCount,
                         stats = updatedStats,
                         bannerType = StatusBannerType.NO_VALID_MOVES,
@@ -638,6 +656,7 @@ class LudoViewModel(
                 it.copy(
                     diceValue = rolled,
                     diceDisplayValue = rolled,
+                    diceByPlayer = updatedDiceMap,
                     consecutiveSixes = updatedSixCount,
                     stats = updatedStats,
                     movableTokenKeys = movableKeys,

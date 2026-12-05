@@ -2,6 +2,8 @@ package com.example
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -13,6 +15,7 @@ import com.example.game.KingCatalog
 import com.example.model.AppScreen
 import com.example.model.GameMode
 import com.example.model.PlayerColor
+import com.example.model.TurnPhase
 import com.example.ui.theme.LudoBanglaTheme
 import com.example.viewmodel.LudoViewModel
 import kotlinx.coroutines.Dispatchers
@@ -143,7 +146,45 @@ class ExampleRobolectricTest {
         assertEquals(AppScreen.GAME, viewModel.uiState.value.currentScreen)
         assertEquals(3, viewModel.uiState.value.players.size)
         composeTestRule.onNodeWithTag("ludo_board").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("dice_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("four_dice_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("dice_red").assertIsDisplayed().assertIsEnabled()
+        composeTestRule.onNodeWithTag("dice_green").assertIsDisplayed().assertIsNotEnabled()
+        composeTestRule.onNodeWithTag("dice_blue").assertIsDisplayed().assertIsNotEnabled()
+        composeTestRule.onNodeWithTag("dice_yellow").assertIsDisplayed().assertIsNotEnabled()
+    }
+
+    @Test
+    fun `four player dice bar only enables active player dice and ignores inactive taps`() {
+        val viewModel = LudoViewModel(walletStore = InMemoryWalletStore(), diceRoller = { 3 }, enableDelays = false)
+
+        composeTestRule.setContent {
+            LudoBanglaTheme {
+                LudoApp(viewModel = viewModel)
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // Start 2-player Pass & Play (Red vs Yellow)
+        composeTestRule.onNodeWithTag("btn_pass_play").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("player_count_2").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("start_game_button").performClick()
+        composeTestRule.waitForIdle()
+
+        // Tapping dimmed Green dice does nothing
+        viewModel.onPlayerDiceClicked(PlayerColor.GREEN)
+        composeTestRule.waitForIdle()
+        assertEquals(PlayerColor.RED, viewModel.uiState.value.currentPlayer?.color)
+        assertEquals(TurnPhase.WAITING_FOR_ROLL, viewModel.uiState.value.turnPhase)
+
+        // Tapping active Red dice rolls a 3 (no tokens out -> auto advances to Yellow)
+        composeTestRule.onNodeWithTag("dice_red").performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(PlayerColor.YELLOW, viewModel.uiState.value.currentPlayer?.color)
+        composeTestRule.onNodeWithTag("dice_red").assertIsNotEnabled()
+        composeTestRule.onNodeWithTag("dice_yellow").assertIsEnabled()
     }
 
     @Test

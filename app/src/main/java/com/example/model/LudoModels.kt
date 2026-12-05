@@ -150,6 +150,7 @@ data class LudoUiState(
     val tokens: List<TokenState> = emptyList(),
     val diceValue: Int = 1,
     val diceDisplayValue: Int = 1,
+    val diceByPlayer: Map<PlayerColor, Int> = PlayerColor.entries.associateWith { 1 },
     val consecutiveSixes: Int = 0,
     val turnPhase: TurnPhase = TurnPhase.WAITING_FOR_ROLL,
     val movableTokenKeys: Set<Pair<PlayerColor, Int>> = emptySet(),

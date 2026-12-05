@@ -69,7 +69,7 @@ import com.example.model.PlayerConfig
 import com.example.model.StatusBannerType
 import com.example.model.TokenState
 import com.example.model.TurnPhase
-import com.example.ui.components.AnimatedDiceButton
+import com.example.ui.components.FourPlayerDiceBar
 import com.example.ui.components.CountryFlagBadge
 import com.example.ui.components.LudoBoardView
 import com.example.ui.components.SeatAvatar
@@ -91,7 +91,7 @@ import com.example.ui.theme.LudoRed
 @Composable
 fun GameScreen(
     uiState: LudoUiState,
-    onRollDice: () -> Unit,
+    onRollPlayerDice: (PlayerColor) -> Unit,
     onTokenClick: (TokenState) -> Unit,
     onToggleSound: () -> Unit,
     onOpenRules: () -> Unit,
@@ -116,11 +116,6 @@ fun GameScreen(
         "board_royal" -> Color(0xFF0E3A8A)
         "board_emerald" -> Color(0xFF0E5E3A)
         else -> BoardFrameWood
-    }
-    val diceSurfaceColor = when (uiState.wallet.equippedDiceId) {
-        "dice_gold" -> Color(0xFFFFE57F)
-        "dice_ruby" -> Color(0xFFFFD6DC)
-        else -> Color(0xFFFFFDF7)
     }
 
     Scaffold(
@@ -208,8 +203,7 @@ fun GameScreen(
                             uiState = uiState,
                             activeColor = activeColor,
                             canHumanRoll = canHumanRoll,
-                            diceSurfaceColor = diceSurfaceColor,
-                            onRollDice = onRollDice
+                            onRollPlayerDice = onRollPlayerDice
                         )
                     }
                 }
@@ -281,8 +275,7 @@ fun GameScreen(
                         uiState = uiState,
                         activeColor = activeColor,
                         canHumanRoll = canHumanRoll,
-                        diceSurfaceColor = diceSurfaceColor,
-                        onRollDice = onRollDice,
+                        onRollPlayerDice = onRollPlayerDice,
                         modifier = Modifier.widthIn(max = 540.dp)
                     )
                 }
@@ -731,10 +724,13 @@ private fun DiceControlDock(
     uiState: LudoUiState,
     activeColor: PlayerColor,
     canHumanRoll: Boolean,
-    diceSurfaceColor: Color,
-    onRollDice: () -> Unit,
+    onRollPlayerDice: (PlayerColor) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isVsAi = uiState.selectedMode == GameMode.VS_AI ||
+        uiState.selectedMode == GameMode.ONLINE ||
+        uiState.selectedMode == GameMode.TOURNAMENT
+
     val statusPrompt = when {
         uiState.turnPhase == TurnPhase.ROLLING_DICE -> stringResource(R.string.rolling_dice)
         uiState.turnPhase == TurnPhase.WAITING_FOR_ROLL && uiState.currentPlayer?.isAi == false ->
@@ -746,25 +742,24 @@ private fun DiceControlDock(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.5.dp, activeColor.primaryColor().copy(alpha = 0.55f)),
+        border = BorderStroke(1.5.dp, activeColor.primaryColor().copy(alpha = 0.65f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 AnimatedContent(
                     targetState = statusPrompt,
-                    label = "status_banner_text"
+                    label = "status_banner_text",
+                    modifier = Modifier.weight(1f)
                 ) { message ->
                     Text(
                         text = message,
@@ -774,30 +769,32 @@ private fun DiceControlDock(
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("game_status_message")
                     )
                 }
 
-                if (canHumanRoll) {
+                uiState.currentPlayer?.let { player ->
                     Text(
-                        text = "${uiState.currentPlayer?.color?.bengaliName().orEmpty()} • ${stringResource(R.string.tap_to_roll)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = activeColor.darkAccentColor()
+                        text = "${stringResource(R.string.turn_label)} ${player.displayName(isVsAi)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = activeColor.darkAccentColor(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("dock_turn_label")
                     )
                 }
             }
 
-            AnimatedDiceButton(
-                diceValue = uiState.diceDisplayValue,
-                isRolling = uiState.turnPhase == TurnPhase.ROLLING_DICE,
-                canRoll = canHumanRoll,
+            FourPlayerDiceBar(
+                players = uiState.players,
                 activeColor = activeColor,
-                consecutiveSixes = uiState.consecutiveSixes,
+                diceByPlayer = uiState.diceByPlayer,
+                isRolling = uiState.turnPhase == TurnPhase.ROLLING_DICE,
+                canHumanRoll = canHumanRoll,
                 hapticsEnabled = uiState.soundAndHapticsEnabled,
-                diceSurfaceColor = diceSurfaceColor,
-                onRollClick = onRollDice
+                onRollPlayerDice = onRollPlayerDice
             )
         }
     }

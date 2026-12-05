@@ -73,7 +73,7 @@ fun LudoApp(
             )
             AppScreen.GAME -> GameScreen(
                 uiState = uiState,
-                onRollDice = viewModel::onDiceClicked,
+                onRollPlayerDice = viewModel::onPlayerDiceClicked,
                 onTokenClick = viewModel::onTokenClicked,
                 onToggleSound = viewModel::toggleSoundAndHaptics,
                 onOpenRules = { viewModel.setRulesSheetVisible(true) },
