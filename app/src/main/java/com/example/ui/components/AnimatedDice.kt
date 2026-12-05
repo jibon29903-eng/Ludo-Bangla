@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,10 +55,11 @@ import com.example.ui.theme.GoldBright
 import com.example.ui.theme.KingGoldBright
 
 @Composable
-fun FourPlayerDiceBar(
+fun SinglePlayerDice(
+    color: PlayerColor,
     players: List<PlayerConfig>,
     activeColor: PlayerColor,
-    diceByPlayer: Map<PlayerColor, Int>,
+    diceValue: Int,
     isRolling: Boolean,
     canHumanRoll: Boolean,
     hapticsEnabled: Boolean,
@@ -67,9 +67,12 @@ fun FourPlayerDiceBar(
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
-    val diceOrder = listOf(PlayerColor.RED, PlayerColor.GREEN, PlayerColor.BLUE, PlayerColor.YELLOW)
+    val isParticipating = players.any { it.color == color }
+    val isActiveTurn = isParticipating && color == activeColor
+    val isRollingThis = isActiveTurn && isRolling
+    val canRollThis = isActiveTurn && canHumanRoll
 
-    val infiniteTransition = rememberInfiniteTransition(label = "four_dice_pulse")
+    val infiniteTransition = rememberInfiniteTransition(label = "single_dice_pulse_${color.name}")
     val activePulse by infiniteTransition.animateFloat(
         initialValue = 1.0f,
         targetValue = 1.09f,
@@ -77,119 +80,103 @@ fun FourPlayerDiceBar(
             animation = tween(620, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "active_dice_pulse"
+        label = "active_dice_pulse_${color.name}"
     )
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("four_dice_bar"),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
+    val rollRotation by animateFloatAsState(
+        targetValue = if (isRollingThis) 360f else 0f,
+        animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+        label = "dice_rot_${color.name}"
+    )
+    val scale by animateFloatAsState(
+        targetValue = when {
+            isRollingThis -> 1.14f
+            canRollThis -> activePulse
+            isActiveTurn -> 1.04f
+            else -> 0.88f
+        },
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "dice_scale_${color.name}"
+    )
+
+    val alpha = when {
+        isActiveTurn -> 1f
+        isParticipating -> 0.38f
+        else -> 0.22f
+    }
+
+    val diceDesc = "${color.bengaliName()} ${stringResource(R.string.cd_dice)}"
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = modifier.alpha(alpha)
     ) {
-        diceOrder.forEach { color ->
-            val isParticipating = players.any { it.color == color }
-            val isActiveTurn = isParticipating && color == activeColor
-            val isRollingThis = isActiveTurn && isRolling
-            val canRollThis = isActiveTurn && canHumanRoll
-            val value = diceByPlayer[color] ?: 1
-
-            val rollRotation by animateFloatAsState(
-                targetValue = if (isRollingThis) 360f else 0f,
-                animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
-                label = "dice_rot_${color.name}"
-            )
-            val scale by animateFloatAsState(
-                targetValue = when {
-                    isRollingThis -> 1.14f
-                    canRollThis -> activePulse
-                    isActiveTurn -> 1.04f
-                    else -> 0.88f
-                },
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                label = "dice_scale_${color.name}"
-            )
-
-            val alpha = when {
-                isActiveTurn -> 1f
-                isParticipating -> 0.38f
-                else -> 0.22f
-            }
-
-            val diceDesc = "${color.bengaliName()} ${stringResource(R.string.cd_dice)}"
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-                modifier = Modifier.alpha(alpha)
-            ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(56.dp)
+        ) {
+            if (isActiveTurn) {
                 Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(60.dp)
-                ) {
-                    if (isActiveTurn) {
-                        Box(
-                            modifier = Modifier
-                                .size(58.dp)
-                                .scale(if (canRollThis) activePulse else 1.02f)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(
-                                    if (canRollThis) KingGoldBright.copy(alpha = 0.55f)
-                                    else color.primaryColor().copy(alpha = 0.30f)
-                                )
+                    modifier = Modifier
+                        .size(54.dp)
+                        .scale(if (canRollThis) activePulse else 1.02f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            if (canRollThis) KingGoldBright.copy(alpha = 0.55f)
+                            else color.primaryColor().copy(alpha = 0.30f)
                         )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(50.dp)
-                            .scale(scale)
-                            .rotate(rollRotation)
-                            .shadow(if (isActiveTurn) 8.dp else 2.dp, RoundedCornerShape(14.dp))
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(color.primaryColor())
-                            .border(
-                                width = if (isActiveTurn) 2.5.dp else 1.2.dp,
-                                color = if (isActiveTurn) KingGoldBright else Color.White.copy(alpha = 0.65f),
-                                shape = RoundedCornerShape(14.dp)
-                            )
-                            .clickable(enabled = canRollThis) {
-                                if (hapticsEnabled) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                }
-                                onRollPlayerDice(color)
-                            }
-                            .semantics { contentDescription = diceDesc }
-                            .testTag("dice_${color.name.lowercase()}"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        DicePipsCanvas(
-                            value = value,
-                            pipColor = color.onPrimaryColor(),
-                            modifier = Modifier
-                                .size(38.dp)
-                                .padding(3.dp)
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (isActiveTurn) color.lightTintColor() else MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(
-                        width = if (isActiveTurn) 1.2.dp else 0.6.dp,
-                        color = if (isActiveTurn) color.primaryColor() else MaterialTheme.colorScheme.outline
-                    )
-                ) {
-                    Text(
-                        text = "${color.bengaliName()} • ${BengaliFormat.toBengaliDigits(value)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (isActiveTurn) color.darkAccentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
-                }
+                )
             }
+
+            Box(
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .size(48.dp)
+                    .scale(scale)
+                    .rotate(rollRotation)
+                    .shadow(if (isActiveTurn) 8.dp else 2.dp, RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(color.primaryColor())
+                    .border(
+                        width = if (isActiveTurn) 2.5.dp else 1.2.dp,
+                        color = if (isActiveTurn) KingGoldBright else Color.White.copy(alpha = 0.65f),
+                        shape = RoundedCornerShape(14.dp)
+                    )
+                    .clickable(enabled = canRollThis) {
+                        if (hapticsEnabled) {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                        onRollPlayerDice(color)
+                    }
+                    .semantics { contentDescription = diceDesc }
+                    .testTag("dice_${color.name.lowercase()}"),
+                contentAlignment = Alignment.Center
+            ) {
+                DicePipsCanvas(
+                    value = diceValue,
+                    pipColor = color.onPrimaryColor(),
+                    modifier = Modifier
+                        .size(36.dp)
+                        .padding(3.dp)
+                )
+            }
+        }
+
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = if (isActiveTurn) color.lightTintColor() else MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(
+                width = if (isActiveTurn) 1.2.dp else 0.6.dp,
+                color = if (isActiveTurn) color.primaryColor() else MaterialTheme.colorScheme.outline
+            )
+        ) {
+            Text(
+                text = "${color.bengaliName()} • ${BengaliFormat.toBengaliDigits(diceValue)}",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isActiveTurn) color.darkAccentColor() else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+            )
         }
     }
 }

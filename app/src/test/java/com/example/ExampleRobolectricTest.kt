@@ -146,7 +146,8 @@ class ExampleRobolectricTest {
         assertEquals(AppScreen.GAME, viewModel.uiState.value.currentScreen)
         assertEquals(3, viewModel.uiState.value.players.size)
         composeTestRule.onNodeWithTag("ludo_board").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("four_dice_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("game_status_message").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("dock_turn_label").assertIsDisplayed()
         composeTestRule.onNodeWithTag("dice_red").assertIsDisplayed().assertIsEnabled()
         composeTestRule.onNodeWithTag("dice_green").assertIsDisplayed().assertIsNotEnabled()
         composeTestRule.onNodeWithTag("dice_blue").assertIsDisplayed().assertIsNotEnabled()
@@ -154,7 +155,7 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `four player dice bar only enables active player dice and ignores inactive taps`() {
+    fun `four corner dice only enable active player dice and ignore inactive taps`() {
         val viewModel = LudoViewModel(walletStore = InMemoryWalletStore(), diceRoller = { 3 }, enableDelays = false)
 
         composeTestRule.setContent {

@@ -69,10 +69,10 @@ import com.example.model.PlayerConfig
 import com.example.model.StatusBannerType
 import com.example.model.TokenState
 import com.example.model.TurnPhase
-import com.example.ui.components.FourPlayerDiceBar
 import com.example.ui.components.CountryFlagBadge
 import com.example.ui.components.LudoBoardView
 import com.example.ui.components.SeatAvatar
+import com.example.ui.components.SinglePlayerDice
 import com.example.ui.components.VoiceWaveformIndicator
 import com.example.ui.components.bengaliName
 import com.example.ui.components.darkAccentColor
@@ -141,18 +141,46 @@ fun GameScreen(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
-                        contentAlignment = Alignment.Center
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        LudoBoardView(
-                            tokens = uiState.tokens,
-                            activePlayer = activeColor,
-                            movableTokenKeys = uiState.movableTokenKeys,
-                            onTokenClick = onTokenClick,
-                            frameColor = boardFrameColor
+                        CornerDicePairRow(
+                            leftColor = PlayerColor.RED,
+                            rightColor = PlayerColor.GREEN,
+                            uiState = uiState,
+                            activeColor = activeColor,
+                            canHumanRoll = canHumanRoll,
+                            onRollPlayerDice = onRollPlayerDice,
+                            modifier = Modifier.widthIn(max = 540.dp)
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f, fill = true)
+                                .fillMaxWidth()
+                                .padding(vertical = 2.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            LudoBoardView(
+                                tokens = uiState.tokens,
+                                activePlayer = activeColor,
+                                movableTokenKeys = uiState.movableTokenKeys,
+                                onTokenClick = onTokenClick,
+                                frameColor = boardFrameColor
+                            )
+                        }
+
+                        CornerDicePairRow(
+                            leftColor = PlayerColor.BLUE,
+                            rightColor = PlayerColor.YELLOW,
+                            uiState = uiState,
+                            activeColor = activeColor,
+                            canHumanRoll = canHumanRoll,
+                            onRollPlayerDice = onRollPlayerDice,
+                            modifier = Modifier.widthIn(max = 540.dp)
                         )
                     }
 
@@ -201,9 +229,7 @@ fun GameScreen(
 
                         DiceControlDock(
                             uiState = uiState,
-                            activeColor = activeColor,
-                            canHumanRoll = canHumanRoll,
-                            onRollPlayerDice = onRollPlayerDice
+                            activeColor = activeColor
                         )
                     }
                 }
@@ -233,11 +259,21 @@ fun GameScreen(
                         modifier = Modifier.widthIn(max = 540.dp)
                     )
 
+                    CornerDicePairRow(
+                        leftColor = PlayerColor.RED,
+                        rightColor = PlayerColor.GREEN,
+                        uiState = uiState,
+                        activeColor = activeColor,
+                        canHumanRoll = canHumanRoll,
+                        onRollPlayerDice = onRollPlayerDice,
+                        modifier = Modifier.widthIn(max = 540.dp)
+                    )
+
                     Box(
                         modifier = Modifier
                             .weight(1f, fill = true)
                             .fillMaxWidth()
-                            .padding(vertical = 3.dp),
+                            .padding(vertical = 2.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         LudoBoardView(
@@ -248,6 +284,16 @@ fun GameScreen(
                             frameColor = boardFrameColor
                         )
                     }
+
+                    CornerDicePairRow(
+                        leftColor = PlayerColor.BLUE,
+                        rightColor = PlayerColor.YELLOW,
+                        uiState = uiState,
+                        activeColor = activeColor,
+                        canHumanRoll = canHumanRoll,
+                        onRollPlayerDice = onRollPlayerDice,
+                        modifier = Modifier.widthIn(max = 540.dp)
+                    )
 
                     PlayerPairRow(
                         leftColor = PlayerColor.BLUE,
@@ -274,8 +320,6 @@ fun GameScreen(
                     DiceControlDock(
                         uiState = uiState,
                         activeColor = activeColor,
-                        canHumanRoll = canHumanRoll,
-                        onRollPlayerDice = onRollPlayerDice,
                         modifier = Modifier.widthIn(max = 540.dp)
                     )
                 }
@@ -720,11 +764,59 @@ private fun PlayerBadgeCard(
 }
 
 @Composable
-private fun DiceControlDock(
+private fun CornerDicePairRow(
+    leftColor: PlayerColor,
+    rightColor: PlayerColor,
     uiState: LudoUiState,
     activeColor: PlayerColor,
     canHumanRoll: Boolean,
     onRollPlayerDice: (PlayerColor) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isRolling = uiState.turnPhase == TurnPhase.ROLLING_DICE
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            SinglePlayerDice(
+                color = leftColor,
+                players = uiState.players,
+                activeColor = activeColor,
+                diceValue = uiState.diceByPlayer[leftColor] ?: 1,
+                isRolling = isRolling,
+                canHumanRoll = canHumanRoll,
+                hapticsEnabled = uiState.soundAndHapticsEnabled,
+                onRollPlayerDice = onRollPlayerDice
+            )
+        }
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            SinglePlayerDice(
+                color = rightColor,
+                players = uiState.players,
+                activeColor = activeColor,
+                diceValue = uiState.diceByPlayer[rightColor] ?: 1,
+                isRolling = isRolling,
+                canHumanRoll = canHumanRoll,
+                hapticsEnabled = uiState.soundAndHapticsEnabled,
+                onRollPlayerDice = onRollPlayerDice
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiceControlDock(
+    uiState: LudoUiState,
+    activeColor: PlayerColor,
     modifier: Modifier = Modifier
 ) {
     val isVsAi = uiState.selectedMode == GameMode.VS_AI ||
@@ -740,62 +832,47 @@ private fun DiceControlDock(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.5.dp, activeColor.primaryColor().copy(alpha = 0.65f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                AnimatedContent(
-                    targetState = statusPrompt,
-                    label = "status_banner_text",
-                    modifier = Modifier.weight(1f)
-                ) { message ->
-                    Text(
-                        text = message,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = if (uiState.bannerType == StatusBannerType.THREE_SIXES_FORFEIT) {
-                            LudoRed
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag("game_status_message")
-                    )
-                }
-
-                uiState.currentPlayer?.let { player ->
-                    Text(
-                        text = "${stringResource(R.string.turn_label)} ${player.displayName(isVsAi)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = activeColor.darkAccentColor(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag("dock_turn_label")
-                    )
-                }
+            AnimatedContent(
+                targetState = statusPrompt,
+                label = "status_banner_text",
+                modifier = Modifier.weight(1f)
+            ) { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (uiState.bannerType == StatusBannerType.THREE_SIXES_FORFEIT) {
+                        LudoRed
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("game_status_message")
+                )
             }
 
-            FourPlayerDiceBar(
-                players = uiState.players,
-                activeColor = activeColor,
-                diceByPlayer = uiState.diceByPlayer,
-                isRolling = uiState.turnPhase == TurnPhase.ROLLING_DICE,
-                canHumanRoll = canHumanRoll,
-                hapticsEnabled = uiState.soundAndHapticsEnabled,
-                onRollPlayerDice = onRollPlayerDice
-            )
+            uiState.currentPlayer?.let { player ->
+                Text(
+                    text = "${stringResource(R.string.turn_label)} ${player.displayName(isVsAi)}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = activeColor.darkAccentColor(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("dock_turn_label")
+                )
+            }
         }
     }
 }
